@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { getWeather, getAirQualityAll, classifyAqi, classifyUv, AQI_BANDS, aqiPosition } from "../lib/openmeteo";
 import { ZONES } from "../lib/zones";
-import Historico from "./Historico";
+import Drawer from "./Drawer";
 
 // Busca os dados de novo sempre que a zona muda
 function useData(loader, zone) {
@@ -167,7 +167,6 @@ function AirQuality({ zone, zones, sensors, setZone }) {
           )}
         </div>
       </section>
-      {hasSensors && <Historico zone={zone} />}
       <h2>Próximas 12 horas (modelo regional)</h2>
       <div className="hours">
         {sel.hourly.time.map((t, i) => {
@@ -244,6 +243,7 @@ export default function Home() {
           Copernicus CAMS via Open-Meteo, modelo regional de cerca de 40 km.
         </footer>
       </main>
+      <Drawer />
     </>
   );
 }
