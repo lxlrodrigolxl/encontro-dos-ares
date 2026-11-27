@@ -67,7 +67,7 @@ flowchart LR
 
 - O **clima** e o ar do modelo regional vêm direto da [Open-Meteo](https://open-meteo.com).
 - A **qualidade do ar por zona** vem de sensores da [PurpleAir](https://www.purpleair.com), lidos por uma função no Supabase.
-- A função só consulta a PurpleAir se a última coleta tiver **mais de 15 minutos**. Assim o limite de uso da API não acaba, não importa quantas pessoas abram o site, e o banco ainda forma um histórico.
+- Um agendamento (`pg_cron`) chama a função **de 15 em 15 minutos**, com ou sem visitas. A função só consulta a PurpleAir se a última coleta tiver mais de 14 minutos, então o limite de uso da API não acaba, não importa quantas pessoas abram o site, e o banco forma um histórico contínuo.
 - As leituras dos sensores baratos são corrigidas pela fórmula da EPA e convertidas em AQI.
 - Cada sensor entra na zona de referência mais próxima, e sensores a mais de 8 km de qualquer zona são ignorados.
 
@@ -124,7 +124,8 @@ Sem essas variáveis o app abre normalmente, mas a aba de qualidade do ar usa s�
 1. Crie um projeto em [supabase.com](https://supabase.com).
 2. No **SQL Editor**, rode o arquivo `supabase/migrations/001_leituras_ar.sql`.
 3. Publique a função `sensores` com o código de `supabase/functions/sensores/index.ts`.
-4. Crie uma chave de leitura em [develop.purpleair.com](https://develop.purpleair.com) e guarde na tabela privada, trocando o valor:
+4. Ative a coleta automática rodando `supabase/migrations/002_coleta_agendada.sql` (troque o ID do projeto e a chave anon no arquivo).
+5. Crie uma chave de leitura em [develop.purpleair.com](https://develop.purpleair.com) e guarde na tabela privada, trocando o valor:
 
 ```sql
 insert into public.configuracao (chave, valor)

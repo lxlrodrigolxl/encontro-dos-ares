@@ -1,5 +1,6 @@
 // Edge Function "sensores" (já publicada no Supabase do projeto encontro-dos-ares).
-// Só consulta a PurpleAir se a última coleta tiver mais de 15 minutos; senão devolve a gravada no banco.
+// Só consulta a PurpleAir se a última coleta tiver mais de 14 minutos; senão devolve a gravada no banco.
+// A coleta automática roda de 15 em 15 minutos pelo pg_cron (veja supabase/migrations/002_coleta_agendada.sql).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ZONAS = [
@@ -12,7 +13,8 @@ const ZONAS = [
 ];
 const BOX = { nwlat: -2.9, nwlng: -60.15, selat: -3.2, selng: -59.85 };
 const MAX_KM = 8; // sensores mais longe que isso de qualquer zona são ignorados
-const INTERVALO_MIN = 15; // só consulta a PurpleAir de 15 em 15 minutos
+// 14 (e não 15) para o agendamento de 15 em 15 minutos nunca cair dentro da janela do cache
+const INTERVALO_MIN = 14;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
