@@ -25,17 +25,17 @@ export default function Drawer() {
   return (
     <>
       <div className={`drawer-scrim${open ? " open" : ""}`} onClick={() => setOpen(false)} />
-      <aside className={`drawer${open ? " open" : ""}`} aria-label="Gráficos">
+      <aside className={`drawer${open ? " open" : ""}`} aria-label="Estatísticas">
         <button className="drawer-handle" onClick={() => setOpen(!open)} aria-expanded={open}>
-          Gráficos
+          Estatísticas
         </button>
         <div className="drawer-panel">
           <div className="drawer-top">
-            <h2>Gráficos</h2>
+            <h2>Estatísticas</h2>
             <button className="drawer-close" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
           </div>
           <div className="drawer-empty">
-            <p><strong>Em breve.</strong> Os gráficos de histórico aparecem aqui quando houver dados suficientes.</p>
+            <p><strong>Em breve.</strong> Os gráficos e as estatísticas do histórico aparecem aqui quando houver dados suficientes.</p>
             <p>
               {info && info.available
                 ? `Já são ${info.coletas} coletas dos sensores nos últimos 7 dias. A coleta é automática, a cada 15 minutos.`

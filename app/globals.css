@@ -62,14 +62,14 @@ footer { margin-top:28px; color:var(--muted); font-size:.85rem; }
 .tgauge { width:100px; height:182px; flex:none; }
 @media (max-width:480px) { .wtop { padding-right:0; } .tgauge { width:84px; height:153px; } }
 
-/* Gaveta lateral (Gráficos) */
+/* Gaveta lateral (Estatísticas) */
 .drawer-scrim { position:fixed; inset:0; background:rgba(18,53,58,.35); opacity:0; pointer-events:none; transition:opacity .3s; z-index:40; }
 .drawer-scrim.open { opacity:1; pointer-events:auto; }
-.drawer { position:fixed; top:0; bottom:0; right:0; width:min(420px, 88vw); transform:translateX(100%); transition:transform .3s ease; z-index:50; }
+.drawer { position:fixed; top:0; bottom:0; right:0; width:min(760px, 92vw); transform:translateX(100%); transition:transform .3s ease; z-index:50; }
 .drawer.open { transform:translateX(0); }
-.drawer-handle { position:absolute; left:-44px; top:50%; transform:translateY(-50%); width:44px; padding:18px 0; border:0; border-radius:12px 0 0 12px; background:var(--acai); color:#fff; font:inherit; font-weight:600; letter-spacing:.04em; writing-mode:vertical-rl; cursor:pointer; box-shadow:-2px 2px 10px rgba(18,53,58,.25); }
+.drawer-handle { position:absolute; left:-44px; top:50%; transform:translateY(-50%); width:44px; padding:20px 0; border:0; border-radius:12px 0 0 12px; background:var(--acai); color:#fff; font:inherit; font-weight:600; letter-spacing:.04em; writing-mode:vertical-rl; cursor:pointer; box-shadow:-2px 2px 10px rgba(18,53,58,.25); }
 .drawer-handle:hover { background:#6d3684; }
-.drawer-panel { height:100%; overflow-y:auto; background:#fff; border-left:4px solid var(--areia); box-shadow:-8px 0 24px rgba(18,53,58,.2); padding:20px 22px 32px; visibility:hidden; transition:visibility 0s .3s; }
+.drawer-panel { height:100%; overflow-y:auto; background:#fff; border-left:4px solid var(--areia); box-shadow:-8px 0 24px rgba(18,53,58,.2); padding:24px 32px 36px; visibility:hidden; transition:visibility 0s .3s; }
 .drawer.open .drawer-panel { visibility:visible; transition-delay:0s; }
 .drawer-top { display:flex; align-items:center; justify-content:space-between; }
 .drawer-top h2 { margin:0; }
