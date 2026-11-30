@@ -59,7 +59,7 @@ flowchart LR
     U[Navegador] -->|clima e previsão| OM[Open-Meteo]
     U -->|/api/sensores| V[Next.js na Vercel]
     V --> F[Função sensores no Supabase]
-    F -->|última coleta com menos de 15 min| DB[(Tabela leituras_ar)]
+    F -->|última coleta com menos de 29 min| DB[(Tabela leituras_ar)]
     F -->|senão, consulta| PA[PurpleAir]
     PA --> F
     F -->|grava a coleta| DB
@@ -67,7 +67,7 @@ flowchart LR
 
 - O **clima** e o ar do modelo regional vêm direto da [Open-Meteo](https://open-meteo.com).
 - A **qualidade do ar por zona** vem de sensores da [PurpleAir](https://www.purpleair.com), lidos por uma função no Supabase.
-- Um agendamento (`pg_cron`) chama a função **de 15 em 15 minutos**, com ou sem visitas. A função só consulta a PurpleAir se a última coleta tiver mais de 14 minutos, então o limite de uso da API não acaba, não importa quantas pessoas abram o site, e o banco forma um histórico contínuo.
+- Um agendamento (`pg_cron`) chama a função **de 30 em 30 minutos**, com ou sem visitas. A função só consulta a PurpleAir se a última coleta tiver mais de 29 minutos, então o limite de uso da API não acaba, não importa quantas pessoas abram o site, e o banco forma um histórico contínuo.
 - As leituras dos sensores baratos são corrigidas pela fórmula da EPA e convertidas em AQI.
 - Cada sensor entra na zona de referência mais próxima, e sensores a mais de 8 km de qualquer zona são ignorados.
 
