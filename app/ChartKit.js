@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 export const TZ = "America/Manaus";
 export const DAY = 86400000;
@@ -67,8 +67,9 @@ const W = 640, H = 250;
 const PAD = { l: 42, r: 14, t: 12, b: 28 };
 
 // Gráfico de linhas. A primeira série é a principal (guia o cursor e o painel de valores).
-export default function LineChart({ series, from, to, yMin, yMax, yTicks, bands = [], xTicks, gapMs, unit = "", describe, label }) {
+export default function LineChart({ series, from, to, yMin, yMax, yTicks, bands = [], xTicks, gapMs, unit = "", describe, label, colorful = false }) {
   const ref = useRef(null);
+  const gid = useId().replace(/:/g, "");
   const [ht, setHt] = useState(null);
   const main = series[0].pts;
 
@@ -126,10 +127,26 @@ export default function LineChart({ series, from, to, yMin, yMax, yTicks, bands 
         onPointerDown={onMove}
         onPointerLeave={() => setHt(null)}
       >
+        {colorful && (
+          <defs>
+            <linearGradient id={`${gid}s`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={y(yMax)} y2={y(yMin)}>
+              {bands.filter((b) => Math.min(b.hi, yMax) > Math.max(b.lo, yMin)).map((b, i) => {
+                const mid = (Math.min(b.hi, yMax) + Math.max(b.lo, yMin)) / 2;
+                return <stop key={i} offset={(yMax - mid) / (yMax - yMin)} stopColor={b.color} />;
+              })}
+            </linearGradient>
+            <linearGradient id={`${gid}a`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={y(yMax)} y2={y(yMin)}>
+              {bands.filter((b) => Math.min(b.hi, yMax) > Math.max(b.lo, yMin)).map((b, i) => {
+                const mid = (Math.min(b.hi, yMax) + Math.max(b.lo, yMin)) / 2;
+                return <stop key={i} offset={(yMax - mid) / (yMax - yMin)} stopColor={b.color} stopOpacity="0.55" />;
+              })}
+            </linearGradient>
+          </defs>
+        )}
         {bands.map((b, i) => {
           const lo = Math.max(b.lo, yMin), hi = Math.min(b.hi, yMax);
           if (hi <= lo) return null;
-          return <rect key={i} x={PAD.l} y={y(hi)} width={W - PAD.l - PAD.r} height={y(lo) - y(hi)} fill={b.color} opacity="0.14" />;
+          return <rect key={i} x={PAD.l} y={y(hi)} width={W - PAD.l - PAD.r} height={y(lo) - y(hi)} fill={b.color} opacity={colorful ? 0.2 : 0.14} />;
         })}
         {yTicks.map((v) => (
           <g key={v}>
@@ -143,8 +160,12 @@ export default function LineChart({ series, from, to, yMin, yMax, yTicks, bands 
         ))}
         {series.slice().reverse().map((s) => (
           <g key={s.name}>
+            {colorful && s === series[0] && segs(s.pts).map((seg, i) => seg.length > 1 && (
+              <path key={`a${i}`} d={`${path(seg)} L${x(seg[seg.length - 1].t).toFixed(1)},${y(yMin).toFixed(1)} L${x(seg[0].t).toFixed(1)},${y(yMin).toFixed(1)} Z`}
+                fill={`url(#${gid}a)`} stroke="none" />
+            ))}
             {segs(s.pts).map((seg, i) => seg.length > 1
-              ? <path key={i} d={path(seg)} fill="none" stroke={s.color} strokeWidth={s === series[0] ? 2.6 : 2}
+              ? <path key={i} d={path(seg)} fill="none" stroke={colorful && s === series[0] ? `url(#${gid}s)` : s.color} strokeWidth={s === series[0] ? (colorful ? 3 : 2.6) : 2}
                   strokeDasharray={s.dash} strokeLinejoin="round" strokeLinecap="round" />
               : <circle key={i} cx={x(seg[0].t)} cy={y(seg[0].v)} r="3" fill={s.color} />)}
             {s.pts.length <= 40 && s.pts.map((p) => (

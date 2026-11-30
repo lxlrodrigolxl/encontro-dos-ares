@@ -1,29 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
 import { classifyAqi } from "../lib/openmeteo";
-import LineChart, { Seg, Kpis, ZoneChips, dayTicks, hourTicks, fmtCompleto } from "./ChartKit";
+import LineChart, { Kpis, ZoneChips, hourTicks, fmtCompleto } from "./ChartKit";
 
 const BANDS = [
   { lo: 0, hi: 50, color: "#2f8f5b" }, { lo: 50, hi: 100, color: "#e3c21b" },
   { lo: 100, hi: 150, color: "#e8892b" }, { lo: 150, hi: 200, color: "#d0392b" },
   { lo: 200, hi: 300, color: "#7d3a96" }, { lo: 300, hi: 500, color: "#4a1f3d" },
 ];
-const PERIODS = [[24, "24 horas"], [0, "Tudo"]];
 
 export default function HistAr({ zone, zones, onPick }) {
-  const [horas, setHoras] = useState(24);
+  const horas = 24;
   const [data, setData] = useState(null);
 
   useEffect(() => {
     setData(null);
     fetch(`/api/historico?horas=${horas}`).then((r) => r.json()).then(setData).catch(() => setData({ available: false }));
-  }, [horas]);
+  }, []);
 
   const head = (
     <>
       <div className="histhead">
         <h2>Histórico AQI</h2>
-        <Seg value={horas} options={PERIODS} onChange={setHoras} />
+        <div className="seg"><button aria-pressed="true" disabled>Últimas 24 horas</button></div>
       </div>
       <ZoneChips zones={zones} zone={zone} onPick={onPick} />
     </>
@@ -42,7 +41,7 @@ export default function HistAr({ zone, zones, onPick }) {
   const yMax = Math.min(500, Math.ceil(top / 50) * 50);
   const step = yMax > 300 ? 100 : 50;
   const yTicks = Array.from({ length: Math.floor(yMax / step) + 1 }, (_, i) => i * step);
-  const xTicks = horas === 24 ? hourTicks(data.from, data.to, 6) : dayTicks(data.from, data.to, 7);
+  const xTicks = hourTicks(data.from, data.to, 6);
 
   const kpis = [
     { label: "Agora", value: last.v, sub: classifyAqi(last.v).label, color: classifyAqi(last.v).color },
@@ -56,7 +55,7 @@ export default function HistAr({ zone, zones, onPick }) {
       {head}
       <Kpis items={kpis} />
       <p className="ct">Qualidade do ar ao longo do tempo</p>
-      <p className="cs">{horas === 24 ? "Uma coleta a cada 30 minutos" : "Média por hora"} · horário de Manaus · trechos sem linha são períodos sem coleta</p>
+      <p className="cs">Uma coleta a cada 30 minutos · horário de Manaus · trechos sem linha são períodos sem coleta</p>
       <div className="chartbox">
         <LineChart
           key={`${zone.id}-${horas}`}
@@ -67,8 +66,9 @@ export default function HistAr({ zone, zones, onPick }) {
           yMax={yMax}
           yTicks={yTicks}
           bands={BANDS}
+          colorful
           xTicks={xTicks}
-          gapMs={(horas === 24 ? 2 : 3) * 3600 * 1000}
+          gapMs={2 * 3600 * 1000}
           describe={(v) => classifyAqi(v)}
           label={`Gráfico do índice de qualidade do ar em ${zone.name}`}
         />
