@@ -30,7 +30,7 @@ export default function HistCalor({ zone, zones, onPick }) {
   useEffect(() => {
     setRaw(null);
     setError(null);
-    load(zone, dias).then(setRaw).catch((e) => setError(e.message));
+    load(zone, dias).then((d) => setRaw({ dias, zoneId: zone.id, d })).catch((e) => setError(e.message));
   }, [dias, zone.id]);
 
   const head = (
@@ -41,14 +41,15 @@ export default function HistCalor({ zone, zones, onPick }) {
   );
   const chips = <ZoneChips zones={zones} zone={zone} onPick={onPick} />;
   if (error) return <>{head}{chips}<p className="msg">{error}</p></>;
-  if (!raw) return <>{head}{chips}<p className="msg">Carregando histórico…</p></>;
+  if (!raw || raw.dias !== dias || raw.zoneId !== zone.id) return <>{head}{chips}<p className="msg">Carregando histórico…</p></>;
 
+  const data = raw.d;
   let series, kpis, from, to, xTicks, yMin, yMax, gapMs, note;
 
   if (dias === 1) {
     const now = Date.now();
-    const rows = raw.hourly.time
-      .map((s, i) => ({ t: manaus(s), temp: raw.hourly.temperature_2m[i], feel: raw.hourly.apparent_temperature[i] }))
+    const rows = data.hourly.time
+      .map((s, i) => ({ t: manaus(s), temp: data.hourly.temperature_2m[i], feel: data.hourly.apparent_temperature[i] }))
       .filter((r) => r.t <= now && r.t > now - DAY && r.temp != null);
     if (!rows.length) return <>{head}{chips}<p className="msg">Sem dados para o período.</p></>;
     const temps = rows.map((r) => r.temp), feels = rows.map((r) => r.feel);
@@ -70,10 +71,10 @@ export default function HistCalor({ zone, zones, onPick }) {
     note = "Uma medida por hora.";
   } else {
     // dias completos: sem o último item (hoje), que ainda é previsão
-    const n = raw.daily.time.length - 1;
-    const days = raw.daily.time.slice(0, n).map((s, i) => ({
-      t: Date.parse(`${s}T12:00:00-04:00`), max: raw.daily.temperature_2m_max[i],
-      min: raw.daily.temperature_2m_min[i], feel: raw.daily.apparent_temperature_max[i],
+    const n = data.daily.time.length - 1;
+    const days = data.daily.time.slice(0, n).map((s, i) => ({
+      t: Date.parse(`${s}T12:00:00-04:00`), max: data.daily.temperature_2m_max[i],
+      min: data.daily.temperature_2m_min[i], feel: data.daily.apparent_temperature_max[i],
     })).filter((d) => d.max != null);
     if (!days.length) return <>{head}{chips}<p className="msg">Sem dados para o período.</p></>;
     const maxes = days.map((d) => d.max), mins = days.map((d) => d.min), feels = days.map((d) => d.feel);
