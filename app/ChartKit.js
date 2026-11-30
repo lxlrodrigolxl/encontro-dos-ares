@@ -129,18 +129,17 @@ export default function LineChart({ series, from, to, yMin, yMax, yTicks, bands 
       >
         {colorful && (
           <defs>
-            <linearGradient id={`${gid}s`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={y(yMax)} y2={y(yMin)}>
-              {bands.filter((b) => Math.min(b.hi, yMax) > Math.max(b.lo, yMin)).map((b, i) => {
-                const mid = (Math.min(b.hi, yMax) + Math.max(b.lo, yMin)) / 2;
-                return <stop key={i} offset={(yMax - mid) / (yMax - yMin)} stopColor={b.color} />;
-              })}
-            </linearGradient>
-            <linearGradient id={`${gid}a`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={y(yMax)} y2={y(yMin)}>
-              {bands.filter((b) => Math.min(b.hi, yMax) > Math.max(b.lo, yMin)).map((b, i) => {
-                const mid = (Math.min(b.hi, yMax) + Math.max(b.lo, yMin)) / 2;
-                return <stop key={i} offset={(yMax - mid) / (yMax - yMin)} stopColor={b.color} stopOpacity="0.55" />;
-              })}
-            </linearGradient>
+            {[["s", 1], ["a", 0.45]].map(([k, op]) => (
+              <linearGradient key={k} id={`${gid}${k}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={y(yMax)} y2={y(yMin)}>
+                {bands.slice().reverse().filter((b) => Math.min(b.hi, yMax) > Math.max(b.lo, yMin)).flatMap((b, i) => {
+                  const top = (yMax - Math.min(b.hi, yMax)) / (yMax - yMin), bot = (yMax - Math.max(b.lo, yMin)) / (yMax - yMin);
+                  return [
+                    <stop key={`${i}t`} offset={top} stopColor={b.color} stopOpacity={op} />,
+                    <stop key={`${i}b`} offset={bot} stopColor={b.color} stopOpacity={op} />,
+                  ];
+                })}
+              </linearGradient>
+            ))}
           </defs>
         )}
         {bands.map((b, i) => {
