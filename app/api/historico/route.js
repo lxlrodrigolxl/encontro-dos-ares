@@ -9,17 +9,24 @@ export async function GET(req) {
   const sbKey = process.env.SUPABASE_ANON_KEY;
   if (!sbUrl || !sbKey) return NextResponse.json({ available: false, reason: "Supabase não configurado" });
 
-  const horas = Number(new URL(req.url).searchParams.get("horas")) === 168 ? 168 : 24;
-  const desde = new Date(Date.now() - horas * 3600 * 1000).toISOString();
-  const url =
-    `${sbUrl}/rest/v1/leituras_ar?select=coletado_em,zonas&coletado_em=gte.${encodeURIComponent(desde)}` +
-    `&order=coletado_em.asc&limit=1000`;
+  // horas: 24, 168 (7 dias) ou 0 (tudo que existe no banco)
+  const q = Number(new URL(req.url).searchParams.get("horas"));
+  const horas = q === 168 || q === 0 ? q : 24;
+  const desde = new Date(horas ? Date.now() - horas * 3600 * 1000 : 0).toISOString();
 
-  let rows;
+  // O Supabase entrega no máximo 1000 linhas por consulta, então busca em páginas
+  const rows = [];
   try {
-    const r = await fetch(url, { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }, cache: "no-store" });
-    if (!r.ok) throw new Error(String(r.status));
-    rows = await r.json();
+    for (let off = 0; off < 8000; off += 1000) {
+      const url =
+        `${sbUrl}/rest/v1/leituras_ar?select=coletado_em,zonas&coletado_em=gte.${encodeURIComponent(desde)}` +
+        `&order=coletado_em.asc&limit=1000&offset=${off}`;
+      const r = await fetch(url, { headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}` }, cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const part = await r.json();
+      rows.push(...part);
+      if (part.length < 1000) break;
+    }
   } catch {
     return NextResponse.json({ available: false, reason: "Histórico indisponível" });
   }
@@ -64,5 +71,5 @@ export async function GET(req) {
     }));
   }
 
-  return NextResponse.json({ available: true, horas, from: new Date(desde).getTime(), to: Date.now(), points, stats, coletas: rows.length });
+  return NextResponse.json({ available: true, horas, from: horas ? new Date(desde).getTime() : rows.length ? new Date(rows[0].coletado_em).getTime() : Date.now() - 24 * 3600 * 1000, to: Date.now(), points, stats, coletas: rows.length });
 }

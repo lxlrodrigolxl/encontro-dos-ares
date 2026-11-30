@@ -243,7 +243,7 @@ export default function Home() {
           Copernicus CAMS via Open-Meteo, modelo regional de cerca de 40 km.
         </footer>
       </main>
-      <Drawer />
+      <Drawer tab={tab} zone={current} />
     </>
   );
 }
