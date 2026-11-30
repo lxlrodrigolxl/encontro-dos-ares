@@ -209,7 +209,7 @@ export default function Home() {
         )}
         {tab === "clima" ? <Weather zone={current} /> : <AirQuality zone={current} zones={airZones} sensors={sensors} setZone={setZone} />}
         <footer>
-          Clima: Open-Meteo. Qualidade do ar: sensores PurpleAir nas zonas que têm sensores; demais medições e previsão:
+          Clima: Open-Meteo. Qualidade do ar: sensores PurpleAir nas zonas que têm sensores; demais medições:
           Copernicus CAMS via Open-Meteo, modelo regional de cerca de 40 km.
         </footer>
       </main>
