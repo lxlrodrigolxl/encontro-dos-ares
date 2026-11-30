@@ -167,36 +167,6 @@ function AirQuality({ zone, zones, sensors, setZone }) {
           )}
         </div>
       </section>
-      <h2>Próximas 12 horas (modelo regional)</h2>
-      <div className="hours">
-        {sel.hourly.time.map((t, i) => {
-          const v = sel.hourly.us_aqi[i];
-          return (
-            <div key={t} style={{ borderBottom: `4px solid ${classifyAqi(v).color}` }}>
-              <span>{t.slice(11, 16)}</span><strong>{v}</strong>
-            </div>
-          );
-        })}
-      </div>
-      {hasSensors && (
-        <>
-          <h2>Zonas com sensores ({sensors.total} sensores no total)</h2>
-          <ul className="zonelist">
-            {zones.map((z) => {
-              const p = pick(sensors, z.id, list[ZONES.findIndex((x) => x.id === z.id)].current);
-              return (
-                <li key={z.id}>
-                  <button aria-pressed={z.id === zone.id} onClick={() => setZone(z)}>
-                    <i className="dot" style={{ background: classifyAqi(p.aqi).color }} />
-                    <span className="zn">{z.name}<small>{p.source}</small></span>
-                    <span className="zv">{p.aqi}<small>PM2,5 {p.pm25}</small></span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
     </>
   );
 }
