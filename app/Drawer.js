@@ -6,7 +6,7 @@ import HistCalor from "./HistCalor";
 // Gaveta lateral: a aba fica na borda direita, no meio da janela, e o painel
 // desliza da direita para a esquerda por cima do site. O conteúdo acompanha
 // a aba aberta: histórico do ar ou histórico do calor.
-export default function Drawer({ tab, zone }) {
+export default function Drawer({ tab, zone, zones, onPick }) {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false); // só busca dados depois da primeira abertura
 
@@ -21,7 +21,7 @@ export default function Drawer({ tab, zone }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const label = tab === "ar" ? "Histórico do ar" : "Histórico do calor";
+  const label = tab === "ar" ? "Histórico AQI" : "Histórico do calor";
 
   return (
     <>
@@ -32,7 +32,9 @@ export default function Drawer({ tab, zone }) {
         </button>
         <div className="drawer-panel">
           <button className="drawer-close" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
-          {used && (tab === "ar" ? <HistAr zone={zone} /> : <HistCalor zone={zone} />)}
+          {used && (tab === "ar"
+            ? <HistAr zone={zone} zones={zones} onPick={onPick} />
+            : <HistCalor zone={zone} zones={zones} onPick={onPick} />)}
         </div>
       </aside>
     </>

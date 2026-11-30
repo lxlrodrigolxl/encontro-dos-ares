@@ -19,12 +19,24 @@ export function dayTicks(from, to, max = 7) {
   return all.filter((_, i) => i % step === 0);
 }
 
-// Marcas igualmente espaçadas, com hora
-export function hourTicks(from, to, n = 4) {
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = from + ((to - from) * i) / n;
-    return { t, label: fmtHora(t) };
-  });
+// Marcas nas horas cheias de Manaus (de 6 em 6 horas, por padrão)
+export function hourTicks(from, to, stepH = 6) {
+  const step = stepH * 3600000;
+  const out = [];
+  for (let t = Math.ceil((from - MANAUS) / step) * step + MANAUS; t <= to; t += step) {
+    out.push({ t, label: `${String(new Date(t - MANAUS).getUTCHours()).padStart(2, "0")}h` });
+  }
+  return out;
+}
+
+export function ZoneChips({ zones, zone, onPick }) {
+  return (
+    <div className="zones" role="group" aria-label="Zona de Manaus">
+      {zones.map((z) => (
+        <button key={z.id} aria-pressed={z.id === zone.id} onClick={() => onPick(z)}>{z.name}</button>
+      ))}
+    </div>
+  );
 }
 
 export function Seg({ value, options, onChange }) {

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import LineChart, { Seg, Kpis, hourTicks, fmtDia, fmtCompleto, DAY } from "./ChartKit";
+import LineChart, { Seg, Kpis, ZoneChips, hourTicks, fmtDia, fmtCompleto, DAY } from "./ChartKit";
 
 const PERIODS = [[1, "24 horas"], [7, "7 dias"], [30, "30 dias"]];
 const BANDS = [
@@ -22,7 +22,7 @@ async function load(zone, dias) {
 }
 
 // Histórico do calor: temperatura e sensação térmica (Open-Meteo, dados de modelo meteorológico)
-export default function HistCalor({ zone }) {
+export default function HistCalor({ zone, zones, onPick }) {
   const [dias, setDias] = useState(1);
   const [raw, setRaw] = useState(null);
   const [error, setError] = useState(null);
@@ -35,12 +35,13 @@ export default function HistCalor({ zone }) {
 
   const head = (
     <div className="histhead">
-      <h2>Histórico do calor · {zone.name}</h2>
+      <h2>Histórico do calor</h2>
       <Seg value={dias} options={PERIODS} onChange={setDias} />
     </div>
   );
-  if (error) return <>{head}<p className="msg">{error}</p></>;
-  if (!raw) return <>{head}<p className="msg">Carregando histórico…</p></>;
+  const chips = <ZoneChips zones={zones} zone={zone} onPick={onPick} />;
+  if (error) return <>{head}{chips}<p className="msg">{error}</p></>;
+  if (!raw) return <>{head}{chips}<p className="msg">Carregando histórico…</p></>;
 
   let series, kpis, from, to, xTicks, yMin, yMax, gapMs, note;
 
@@ -49,7 +50,7 @@ export default function HistCalor({ zone }) {
     const rows = raw.hourly.time
       .map((s, i) => ({ t: manaus(s), temp: raw.hourly.temperature_2m[i], feel: raw.hourly.apparent_temperature[i] }))
       .filter((r) => r.t <= now && r.t > now - DAY && r.temp != null);
-    if (!rows.length) return <>{head}<p className="msg">Sem dados para o período.</p></>;
+    if (!rows.length) return <>{head}{chips}<p className="msg">Sem dados para o período.</p></>;
     const temps = rows.map((r) => r.temp), feels = rows.map((r) => r.feel);
     const cur = rows[rows.length - 1];
     series = [
@@ -63,7 +64,7 @@ export default function HistCalor({ zone }) {
       { label: "Sensação máxima", value: `${Math.round(Math.max(...feels))}°C`, sub: "nas últimas 24 h", color: heat(Math.max(...feels)) },
     ];
     from = rows[0].t; to = rows[rows.length - 1].t;
-    xTicks = hourTicks(from, to, 4);
+    xTicks = hourTicks(from, to, 6);
     yMin = Math.floor(Math.min(...temps, ...feels) - 1); yMax = Math.ceil(Math.max(...temps, ...feels) + 1);
     gapMs = 3 * 3600 * 1000;
     note = "Uma medida por hora.";
@@ -74,7 +75,7 @@ export default function HistCalor({ zone }) {
       t: Date.parse(`${s}T12:00:00-04:00`), max: raw.daily.temperature_2m_max[i],
       min: raw.daily.temperature_2m_min[i], feel: raw.daily.apparent_temperature_max[i],
     })).filter((d) => d.max != null);
-    if (!days.length) return <>{head}<p className="msg">Sem dados para o período.</p></>;
+    if (!days.length) return <>{head}{chips}<p className="msg">Sem dados para o período.</p></>;
     const maxes = days.map((d) => d.max), mins = days.map((d) => d.min), feels = days.map((d) => d.feel);
     const hot = days.filter((d) => d.max >= 35).length;
     const iMax = maxes.indexOf(Math.max(...maxes)), iMin = mins.indexOf(Math.min(...mins));
@@ -106,8 +107,11 @@ export default function HistCalor({ zone }) {
   return (
     <>
       {head}
+      {chips}
       <Kpis items={kpis} />
-      <section className="panel hist">
+      <p className="ct">Temperatura ao longo do tempo</p>
+      <p className="cs">{dias === 1 ? "Hora a hora, nas últimas 24 horas" : `Máxima e mínima de cada dia, nos últimos ${dias} dias`}</p>
+      <div className="chartbox">
         <LineChart
           key={`${zone.id}-${dias}`}
           series={series}
@@ -126,7 +130,7 @@ export default function HistCalor({ zone }) {
           {note} Dados da Open-Meteo, que vêm de modelo meteorológico e não de um termômetro na zona, por isso as zonas
           quase não diferem. Horário de Manaus. Atualizado em {fmtCompleto(Date.now())}.
         </p>
-      </section>
+      </div>
     </>
   );
 }

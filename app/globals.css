@@ -84,7 +84,13 @@ footer { margin-top:28px; color:var(--muted); font-size:.85rem; }
 .kpis dd { font-family:var(--font-sora), sans-serif; font-size:1.45rem; font-weight:700; line-height:1.2; margin:2px 0; }
 .kpis small { color:var(--muted); font-size:.78rem; }
 .kpis .dot { width:9px; height:9px; margin-right:5px; }
-.hist { padding:16px 16px 18px; }
+.chartbox { margin:0; }
+.ct { font-family:var(--font-sora), sans-serif; font-weight:600; margin:18px 0 0; }
+.cs { color:var(--muted); font-size:.85rem; margin:0 0 8px; }
+.drawer-panel .zones { margin:0 0 14px; }
+.heatsvg { width:100%; height:auto; display:block; }
+.heatlg { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.78rem; color:var(--muted); margin-top:6px; }
+.heatlg i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
 .readout { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 14px; margin:0 0 6px; min-height:1.9em; }
 .rtime { color:var(--muted); font-size:.85rem; }
 .rv strong { font-family:var(--font-sora), sans-serif; font-size:1.2rem; }

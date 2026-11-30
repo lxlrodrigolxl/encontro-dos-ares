@@ -202,7 +202,7 @@ function AirQuality({ zone, zones, sensors, setZone }) {
 }
 
 export default function Home() {
-  const [tab, setTab] = useState("clima");
+  const [tab, setTab] = useState("ar");
   const [zone, setZone] = useState(ZONES[0]);
   const [sensors, setSensors] = useState(null);
   useEffect(() => {
@@ -225,8 +225,8 @@ export default function Home() {
       </header>
       <main className="wrap">
         <nav className="tabs" role="tablist">
-          <button role="tab" aria-selected={tab === "clima"} onClick={() => setTab("clima")}>Clima</button>
           <button role="tab" aria-selected={tab === "ar"} onClick={() => setTab("ar")}>Qualidade do ar</button>
+          <button role="tab" aria-selected={tab === "clima"} onClick={() => setTab("clima")}>Clima</button>
         </nav>
         {chips.length > 0 && (
           <div className="zones" role="group" aria-label="Zona de Manaus">
@@ -243,7 +243,7 @@ export default function Home() {
           Copernicus CAMS via Open-Meteo, modelo regional de cerca de 40 km.
         </footer>
       </main>
-      <Drawer tab={tab} zone={current} />
+      <Drawer tab={tab} zone={current} zones={chips} onPick={setZone} />
     </>
   );
 }
