@@ -84,7 +84,6 @@ function Weather({ zone }) {
   // Com observação recente de aeroporto, ela vale mais que o modelo para o "tempo agora"
   const real = obs && obs.available && Date.now() - obs.t < 90 * 60000;
   const cond = real ? describeMetar(obs.wx, obs.cover, c.is_day) : describeWeather(c.weather_code, c.is_day);
-  const hhmm = real ? new Date(obs.t).toLocaleTimeString("pt-BR", { timeZone: "America/Manaus", hour: "2-digit", minute: "2-digit" }) : "";
   const hours = data.hourly.time.map((t, i) => ({ t: t.slice(11, 16), v: data.hourly.temperature_2m[i] }));
   return (
     <section className="panel">
@@ -96,7 +95,7 @@ function Weather({ zone }) {
         <div className="wcond">
           <svg viewBox="0 0 96 96" role="img" aria-label={cond.label} dangerouslySetInnerHTML={{ __html: iconMarkup(cond.kind, c.is_day) }} />
           <p>{cond.label}</p>
-          {real && <p className="src">Observado no {obs.nome} às {hhmm}</p>}
+          {real && <p className="src">Sensor : {obs.nome}</p>}
         </div>
         <TempGauge temp={c.temperature_2m} />
       </div>

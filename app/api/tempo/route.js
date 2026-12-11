@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 // Observação real dos aeroportos de Manaus (METAR, do serviço gratuito aviationweather.gov).
 // SBEG = Eduardo Gomes, SBMN = Ponta Pelada. Devolve só os campos que o site usa.
-const NOMES = { SBEG: "aeroporto Eduardo Gomes", SBMN: "aeroporto Ponta Pelada" };
+const NOMES = { SBEG: "Aeroporto E.Gomes", SBMN: "Aeroporto Ponta Pelada" };
 const ORDEM = { cover: ["SKC", "CLR", "NSC", "CAVOK", "FEW", "SCT", "BKN", "OVC", "VV"] };
 
 export async function GET() {
