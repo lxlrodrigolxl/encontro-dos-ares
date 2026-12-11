@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getWeather, getAirQualityAll, classifyAqi, classifyUv, AQI_BANDS, aqiPosition } from "../lib/openmeteo";
 import { ZONES } from "../lib/zones";
 import Drawer from "./Drawer";
+import { describeWeather, iconMarkup } from "../lib/weather";
 
 // Busca os dados de novo sempre que a zona muda
 function useData(loader, zone) {
@@ -76,6 +77,7 @@ function Weather({ zone }) {
   if (error) return <p className="msg">{error} Tente atualizar a página.</p>;
   if (!data) return <p className="msg">Carregando clima…</p>;
   const c = data.current;
+  const cond = describeWeather(c.weather_code, c.is_day);
   const hours = data.hourly.time.map((t, i) => ({ t: t.slice(11, 16), v: data.hourly.temperature_2m[i] }));
   return (
     <section className="panel">
@@ -83,6 +85,10 @@ function Weather({ zone }) {
         <div>
           <p className="big">{Math.round(c.temperature_2m)}°C</p>
           <p className="sub">Sensação térmica de {Math.round(c.apparent_temperature)}°C</p>
+        </div>
+        <div className="wcond">
+          <svg viewBox="0 0 96 96" role="img" aria-label={cond.label} dangerouslySetInnerHTML={{ __html: iconMarkup(cond.kind, c.is_day) }} />
+          <p>{cond.label}</p>
         </div>
         <TempGauge temp={c.temperature_2m} />
       </div>

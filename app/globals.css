@@ -60,7 +60,10 @@ footer { margin-top:28px; color:var(--muted); font-size:.85rem; }
 
 .wtop { display:flex; align-items:center; justify-content:space-between; padding-right:12%; gap:16px; }
 .tgauge { width:100px; height:182px; flex:none; }
-@media (max-width:480px) { .wtop { padding-right:0; } .tgauge { width:84px; height:153px; } }
+.wcond { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; min-width:0; }
+.wcond svg { width:104px; height:104px; }
+.wcond p { margin:2px 0 0; font-weight:600; color:var(--rio); line-height:1.25; }
+@media (max-width:480px) { .wtop { padding-right:0; gap:8px; } .tgauge { width:84px; height:153px; } .wcond svg { width:64px; height:64px; } .wcond p { font-size:.85rem; } }
 
 /* Gaveta lateral (Estatísticas) */
 .drawer-scrim { position:fixed; inset:0; background:rgba(18,53,58,.35); opacity:0; pointer-events:none; transition:opacity .3s; z-index:40; }
